@@ -14,6 +14,10 @@ export const envSchema = {
       type: "string",
       default: "supersecretcookiekey",
     },
+    MONGO_DB_URI: {
+      type: "string",
+      default: "mongodb://localhost:27017/optimized_nas",
+    },
   },
 };
 
@@ -21,6 +25,7 @@ export type EnvConfig = {
   PORT: number;
   HOST: string;
   COOKIE: string;
+  MONGO_DB_URI: string;
 };
 
 export const envOptions = {
