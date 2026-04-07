@@ -18,6 +18,10 @@ export const envSchema = {
       type: "string",
       default: "mongodb://localhost:27017/optimized_nas",
     },
+    JWT_SECRET: {
+      type: "string",
+      default: "secret",
+    },
   },
 };
 
@@ -26,6 +30,7 @@ export type EnvConfig = {
   HOST: string;
   COOKIE: string;
   MONGO_DB_URI: string;
+  JWT_SECRET: string;
 };
 
 export const envOptions = {

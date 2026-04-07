@@ -1,3 +1,6 @@
+import { STATUS_CODE } from "@/constants/constants";
+import { ApiResponse } from "@/utils/apiResponse.utils";
+import { asyncHandler } from "@/utils/asyncHandler.utils";
 import { FastifyPluginCallback, FastifyReply, FastifyRequest } from "fastify";
 
 export const healthController: FastifyPluginCallback = (
@@ -5,12 +8,14 @@ export const healthController: FastifyPluginCallback = (
   opts,
   done,
 ) => {
-  instance.get("/ready", async (req: FastifyRequest, reply: FastifyReply) => {
-    return reply.send({
-      success: true,
-      message: "Backend is ready!",
-    });
-  });
+  instance.get(
+    "/ready",
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      return new ApiResponse(STATUS_CODE.SUCCESS, {}, "Backend is ready!").send(
+        reply,
+      );
+    }),
+  );
 
   done();
 };

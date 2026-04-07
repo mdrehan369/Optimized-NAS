@@ -1,16 +1,21 @@
 import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
-import { model, Schema } from "mongoose";
-import bcryptjs from "bcryptjs";
+import { Model, model, Schema } from "mongoose";
 import { createHash } from "@/utils/methods.utils";
+import { signToken } from "@/utils/jwt.utils";
 
 export interface IUser {
   name: string;
   username: string;
-  phone_number: string;
   password: string;
 }
 
-const userSchema = new Schema<IUser>(
+export interface IUserMethods {
+  generateToken(): string;
+}
+
+export type UserModel = Model<IUser, {}, IUserMethods>;
+
+const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
     name: {
       type: String,
@@ -25,11 +30,6 @@ const userSchema = new Schema<IUser>(
       unique: true,
       index: true,
     },
-    phone_number: {
-      type: String,
-      required: true,
-      trim: true,
-    },
     password: {
       type: String,
       required: true,
@@ -43,4 +43,9 @@ userSchema.pre("save", function () {
   if (this.isModified("password")) this.password = createHash(this.password);
 });
 
-export const User = model<IUser>(DB_TABLES.USER, userSchema);
+userSchema.method("generateToken", function () {
+  const accessToken = signToken({ _id: this._id, username: this.username });
+  return accessToken;
+});
+
+export const User = model<IUser, UserModel>(DB_TABLES.USER, userSchema);

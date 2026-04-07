@@ -5,6 +5,10 @@ import cookies from "@fastify/cookie";
 import logger from "@/config/logger.config.js";
 import { healthController } from "@/modules/health/health.controller.js";
 import databasePlugin from "@/plugins/database.plugin.js";
+import { authController } from "./modules/auth/auth.controller";
+import dotenv from "dotenv";
+import authPlugin from "./plugins/auth.plugin";
+dotenv.config();
 
 const fastify = Fastify({
   logger,
@@ -15,8 +19,10 @@ await fastify.register(cookies, {
   secret: fastify.getEnvs<EnvConfig>().COOKIE,
 });
 await fastify.register(databasePlugin);
+await fastify.register(authPlugin);
 
 await fastify.register(healthController, { prefix: "/health" });
+await fastify.register(authController, { prefix: "/api/v1/auth" });
 
 const start = async () => {
   try {

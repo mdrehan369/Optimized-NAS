@@ -5,6 +5,5 @@ export const createHash = (str: string) => {
 };
 
 export const verifyHash = (str: string, hashed: string) => {
-  const hash = bcrypt.hashSync(str);
-  return hash == hashed;
+  return bcrypt.compare(str, hashed);
 };
