@@ -7,7 +7,7 @@ export interface IFile {
   size: number;
   mimeType: string;
 
-  directory: Types.ObjectId;
+  directory: Types.ObjectId | null;
 }
 
 const fileSchema = new Schema<IFile>(
@@ -33,7 +33,7 @@ const fileSchema = new Schema<IFile>(
     },
     directory: {
       type: Schema.Types.ObjectId,
-      required: true,
+      required: false,
     },
   },
   { collection: DB_COLLECTIONS.FILE, timestamps: true },

@@ -6,14 +6,22 @@ import logger from "@/config/logger.config.js";
 import { healthController } from "@/modules/health/health.controller.js";
 import databasePlugin from "@/plugins/database.plugin.js";
 import { authController } from "./modules/auth/auth.controller";
+import { directoryController } from "./modules/directory/directory.controller";
 import dotenv from "dotenv";
 import authPlugin from "./plugins/auth.plugin";
+import fastifyMultipart from "@fastify/multipart";
+import { uploadController } from "./modules/upload/upload.controller";
 dotenv.config();
 
 const fastify = Fastify({
   logger,
 });
 
+await fastify.register(fastifyMultipart, {
+  limits: {
+    fileSize: 100 * 1024 * 1024, // 10MB
+  },
+});
 await fastify.register(fastifyEnv, envOptions);
 await fastify.register(cookies, {
   secret: fastify.getEnvs<EnvConfig>().COOKIE,
@@ -23,6 +31,8 @@ await fastify.register(authPlugin);
 
 await fastify.register(healthController, { prefix: "/health" });
 await fastify.register(authController, { prefix: "/api/v1/auth" });
+await fastify.register(directoryController, { prefix: "/api/v1/directory" });
+await fastify.register(uploadController, { prefix: "/api/v1/upload" });
 
 const start = async () => {
   try {

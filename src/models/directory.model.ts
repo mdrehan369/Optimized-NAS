@@ -2,6 +2,7 @@ import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
 import { Schema, Types, model } from "mongoose";
 
 export interface IDirectory {
+  user: Types.ObjectId;
   name: string;
   parent_directory: Types.ObjectId | null;
   path: string;
@@ -9,6 +10,11 @@ export interface IDirectory {
 
 export const directorySchema = new Schema<IDirectory>(
   {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: DB_TABLES.USER,
+      required: true,
+    },
     name: {
       type: String,
       trim: true,

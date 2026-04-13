@@ -1,9 +1,9 @@
 import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
-import { Model, model, Schema } from "mongoose";
+import { Document, Model, model, Schema } from "mongoose";
 import { createHash } from "@/utils/methods.utils";
 import { signToken } from "@/utils/jwt.utils";
 
-export interface IUser {
+export interface IUser extends Document {
   name: string;
   username: string;
   password: string;

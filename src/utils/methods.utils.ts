@@ -7,3 +7,7 @@ export const createHash = (str: string) => {
 export const verifyHash = (str: string, hashed: string) => {
   return bcrypt.compare(str, hashed);
 };
+
+export const normalizeStr = (str: string) => {
+  return str.trim().replaceAll(" ", "_").toLowerCase();
+};
