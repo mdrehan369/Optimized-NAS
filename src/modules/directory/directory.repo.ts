@@ -1,4 +1,5 @@
-import { Directory, IDirectory } from "@/models/directory.model";
+import { Directory, IDirectory } from "@/models/directory.model.js";
+import { File } from "@/models/file.model.js";
 import { ClientSession, Types } from "mongoose";
 
 export class DirectoryRepo {
@@ -20,5 +21,31 @@ export class DirectoryRepo {
     });
 
     return subDirectories;
+  }
+
+  async getAllFiles(directoryId: Types.ObjectId) {
+    const files = await File.find({
+      directory: directoryId,
+    });
+
+    return files;
+  }
+
+  async getHomeSubDirectory(userId: Types.ObjectId) {
+    const subdirectories = await Directory.find({
+      user: userId,
+      parent_directory: null,
+    });
+
+    return subdirectories;
+  }
+
+  async getAllHomeFiles(userId: Types.ObjectId) {
+    const files = await File.find({
+      directory: null,
+      user: userId,
+    });
+
+    return files;
   }
 }

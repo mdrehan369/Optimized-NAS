@@ -5,12 +5,12 @@ import cookies from "@fastify/cookie";
 import logger from "@/config/logger.config.js";
 import { healthController } from "@/modules/health/health.controller.js";
 import databasePlugin from "@/plugins/database.plugin.js";
-import { authController } from "./modules/auth/auth.controller";
-import { directoryController } from "./modules/directory/directory.controller";
+import { authController } from "./modules/auth/auth.controller.js";
+import { directoryController } from "./modules/directory/directory.controller.js";
 import dotenv from "dotenv";
-import authPlugin from "./plugins/auth.plugin";
+import authPlugin from "./plugins/auth.plugin.js";
 import fastifyMultipart from "@fastify/multipart";
-import { uploadController } from "./modules/upload/upload.controller";
+import { uploadController } from "./modules/upload/upload.controller.js";
 dotenv.config();
 
 const fastify = Fastify({

@@ -1,10 +1,10 @@
 import { Types } from "mongoose";
-import { UploadRepo } from "./upload.repo";
+import { UploadRepo } from "./upload.repo.js";
 import { MultipartFile } from "@fastify/multipart";
-import { FsManager } from "@/utils/fsManager";
-import { DirectoryRepo } from "../directory/directory.repo";
-import { AuthRepo } from "../auth/auth.repo";
-import { STATUS_CODE } from "@/constants/constants";
+import { FsManager } from "@/utils/fsManager.js";
+import { DirectoryRepo } from "../directory/directory.repo.js";
+import { AuthRepo } from "../auth/auth.repo.js";
+import { STATUS_CODE } from "@/constants/constants.js";
 import { pipeline } from "stream/promises";
 import { createWriteStream } from "fs";
 
@@ -45,6 +45,7 @@ export class UploadService {
     await pipeline(file.file, createWriteStream(path));
 
     const createdFile = await this.uploadRepo.createFile({
+      user: userId,
       path: directory + "/" + file.filename,
       directory: directoryId || null,
       name: filename,

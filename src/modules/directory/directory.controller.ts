@@ -4,12 +4,15 @@ import {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { DirectoryService } from "./directory.service";
-import { CreateDirectoryPayloadSchema } from "@/schemas/directory.schemas";
-import { asyncHandler } from "@/utils/asyncHandler.utils";
-import { ApiError, ApiResponse } from "@/utils/apiResponse.utils";
-import { STATUS_CODE } from "@/constants/constants";
-import { CreateDirectoryPayloadType } from "@/types/directory.types";
+import { DirectoryService } from "./directory.service.js";
+import {
+  CreateDirectoryPayloadSchema,
+  GetDirectoryContentSchema,
+} from "@/schemas/directory.schemas.js";
+import { asyncHandler } from "@/utils/asyncHandler.utils.js";
+import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
+import { STATUS_CODE } from "@/constants/constants.js";
+import { CreateDirectoryPayloadType } from "@/types/directory.types.js";
 
 export const directoryController: FastifyPluginCallback = (
   instance,
@@ -40,6 +43,50 @@ export const directoryController: FastifyPluginCallback = (
       if (error) throw new ApiError(code, error).send(reply);
 
       return new ApiResponse(code, { data }, "Created!");
+    }),
+  );
+
+  fastify.get(
+    "/home",
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      const user = fastify.user;
+      if (!user)
+        throw new ApiError(
+          STATUS_CODE.UNAUTHORIZED,
+          "User not logged in!",
+        ).send(reply);
+
+      const { code, error, data } =
+        await fastify.directoryService.getHomeDirectoryService(user._id);
+
+      if (error) throw new ApiError(code, error).send(reply);
+
+      return new ApiResponse(code, { data }, "Fetched!");
+    }),
+  );
+
+  fastify.get(
+    "/:directoryId",
+    { schema: GetDirectoryContentSchema },
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      const user = fastify.user;
+      if (!user)
+        throw new ApiError(
+          STATUS_CODE.UNAUTHORIZED,
+          "User not logged in!",
+        ).send(reply);
+
+      const directoryId = (req.params as any).directoryId;
+
+      const { code, error, data } =
+        await fastify.directoryService.getContentsOfDirectoryService(
+          directoryId,
+          user._id,
+        );
+
+      if (error) throw new ApiError(code, error).send(reply);
+
+      return new ApiResponse(code, { data }, "Fetched!");
     }),
   );
 

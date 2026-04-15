@@ -7,6 +7,17 @@ export const CreateDirectoryPayloadSchema: FastifySchema = {
     properties: {
       name: { type: "string" },
       parent_directory: { type: "string", nullable: true },
+      is_private: { type: "boolean", default: false },
+    },
+  },
+} as const;
+
+export const GetDirectoryContentSchema: FastifySchema = {
+  params: {
+    type: "object",
+    required: ["directoryId"],
+    properties: {
+      directoryId: { type: "string" },
     },
   },
 } as const;

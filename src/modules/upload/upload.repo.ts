@@ -1,5 +1,5 @@
-import { File } from "@/models/file.model";
-import { CreateFilePayloadType } from "@/types/file.types";
+import { File } from "@/models/file.model.js";
+import { CreateFilePayloadType } from "@/types/file.types.js";
 import { ClientSession } from "mongoose";
 
 export class UploadRepo {

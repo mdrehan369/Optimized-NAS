@@ -1,6 +1,6 @@
-import { EnvConfig } from "@/config/env.config";
-import { IUser, User } from "@/models/users.model";
-import { IJwtPayload } from "@/utils/jwt.utils";
+import { EnvConfig } from "@/config/env.config.js";
+import { IUser, User } from "@/models/users.model.js";
+import { IJwtPayload } from "@/utils/jwt.utils.js";
 import { FastifyReply, FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import jwt from "jsonwebtoken";

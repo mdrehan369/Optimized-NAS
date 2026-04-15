@@ -1,21 +1,21 @@
 import {
   CreateUserPayloadSchema,
   LoginUserPayloadSchema,
-} from "@/schemas/auth.schemas";
+} from "@/schemas/auth.schemas.js";
 import {
   CreateUserPayloadType,
   LoginUserPayloadType,
-} from "@/types/auth.types";
-import { ApiError, ApiResponse } from "@/utils/apiResponse.utils";
-import { asyncHandler } from "@/utils/asyncHandler.utils";
+} from "@/types/auth.types.js";
+import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
+import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import {
   FastifyInstance,
   FastifyPluginCallback,
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { AuthService } from "./auth.service";
-import { STATUS_CODE } from "@/constants/constants";
+import { AuthService } from "./auth.service.js";
+import { STATUS_CODE } from "@/constants/constants.js";
 
 export const authController: FastifyPluginCallback = (instance, opts, done) => {
   instance.decorate("authService", new AuthService());

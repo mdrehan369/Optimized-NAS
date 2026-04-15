@@ -1,7 +1,8 @@
-import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
+import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants.js";
 import { model, Schema, Types } from "mongoose";
 
 export interface IFile {
+  user: Types.ObjectId;
   name: string;
   path: string;
   size: number;
@@ -12,6 +13,11 @@ export interface IFile {
 
 const fileSchema = new Schema<IFile>(
   {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: DB_TABLES.USER,
+      required: true,
+    },
     name: {
       type: String,
       trim: true,
@@ -33,6 +39,7 @@ const fileSchema = new Schema<IFile>(
     },
     directory: {
       type: Schema.Types.ObjectId,
+      ref: DB_TABLES.DIRECTORY,
       required: false,
     },
   },

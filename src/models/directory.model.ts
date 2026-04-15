@@ -1,4 +1,4 @@
-import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
+import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants.js";
 import { Schema, Types, model } from "mongoose";
 
 export interface IDirectory {
@@ -6,6 +6,7 @@ export interface IDirectory {
   name: string;
   parent_directory: Types.ObjectId | null;
   path: string;
+  is_private: boolean;
 }
 
 export const directorySchema = new Schema<IDirectory>(
@@ -27,6 +28,10 @@ export const directorySchema = new Schema<IDirectory>(
       type: String,
       required: true,
       trim: true,
+    },
+    is_private: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true, collection: DB_COLLECTIONS.DIRECTORY },

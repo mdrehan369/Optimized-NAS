@@ -1,7 +1,7 @@
 import fp from "fastify-plugin";
 import mongoose, { Mongoose } from "mongoose";
 import { FastifyPluginAsync } from "fastify";
-import { EnvConfig } from "@/config/env.config";
+import { EnvConfig } from "@/config/env.config.js";
 
 const mongoosePlugin: FastifyPluginAsync = async (fastify, options) => {
   try {

@@ -1,10 +1,10 @@
-import { CreateDirectoryPayloadType } from "@/types/directory.types";
-import { DirectoryRepo } from "./directory.repo";
+import { CreateDirectoryPayloadType } from "@/types/directory.types.js";
+import { DirectoryRepo } from "./directory.repo.js";
 import { Types } from "mongoose";
-import { AuthRepo } from "../auth/auth.repo";
-import { STATUS_CODE } from "@/constants/constants";
-import { normalizeStr } from "@/utils/methods.utils";
-import { FsManager } from "@/utils/fsManager";
+import { AuthRepo } from "../auth/auth.repo.js";
+import { STATUS_CODE } from "@/constants/constants.js";
+import { normalizeStr } from "@/utils/methods.utils.js";
+import { FsManager } from "@/utils/fsManager.js";
 
 export class DirectoryService {
   private directoryRepo = new DirectoryRepo();
@@ -15,7 +15,7 @@ export class DirectoryService {
     payload: CreateDirectoryPayloadType,
     userId: Types.ObjectId,
   ) {
-    const { name, parent_directory } = payload;
+    const { name, parent_directory, is_private } = payload;
     const normalized_name = normalizeStr(name);
 
     const user = await this.authRepo.getUserById(userId);
@@ -58,6 +58,7 @@ export class DirectoryService {
       path,
       parent_directory,
       user: userId,
+      is_private,
     });
 
     if (!createdDirectory)
@@ -87,5 +88,60 @@ export class DirectoryService {
         error: "Directory not found",
         data: null,
       };
+  }
+
+  async getContentsOfDirectoryService(
+    directoryId: Types.ObjectId,
+    userId: Types.ObjectId,
+  ) {
+    const directory = await this.directoryRepo.getDirectoryById(directoryId);
+    if (!directory)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "Directory not found",
+        data: null,
+      };
+
+    if (directory.is_private && directory.user.toString() !== userId.toString())
+      return {
+        code: STATUS_CODE.UNAUTHORIZED,
+        error: "User is not authorized to access this directory!",
+        data: null,
+      };
+
+    const subDirectories =
+      await this.directoryRepo.getAllSubDirectories(directoryId);
+    const files = await this.directoryRepo.getAllFiles(directoryId);
+
+    return {
+      code: STATUS_CODE.SUCCESS,
+      error: null,
+      data: {
+        files,
+        subDirectories,
+      },
+    };
+  }
+
+  async getHomeDirectoryService(userId: Types.ObjectId) {
+    const user = await this.authRepo.getUserById(userId);
+    if (!user)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "User not found",
+        data: null,
+      };
+
+    const subDirectories = await this.directoryRepo.getHomeSubDirectory(userId);
+    const files = await this.directoryRepo.getAllHomeFiles(userId);
+
+    return {
+      code: STATUS_CODE.SUCCESS,
+      error: null,
+      data: {
+        files,
+        subDirectories,
+      },
+    };
   }
 }

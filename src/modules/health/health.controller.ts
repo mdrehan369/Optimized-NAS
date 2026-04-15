@@ -1,6 +1,6 @@
-import { STATUS_CODE } from "@/constants/constants";
-import { ApiResponse } from "@/utils/apiResponse.utils";
-import { asyncHandler } from "@/utils/asyncHandler.utils";
+import { STATUS_CODE } from "@/constants/constants.js";
+import { ApiResponse } from "@/utils/apiResponse.utils.js";
+import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import { FastifyPluginCallback, FastifyReply, FastifyRequest } from "fastify";
 
 export const healthController: FastifyPluginCallback = (

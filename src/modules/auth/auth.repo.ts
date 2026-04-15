@@ -1,5 +1,5 @@
-import { User } from "@/models/users.model";
-import { CreateUserPayloadType } from "@/types/auth.types";
+import { User } from "@/models/users.model.js";
+import { CreateUserPayloadType } from "@/types/auth.types.js";
 import { ClientSession, Types } from "mongoose";
 
 export class AuthRepo {

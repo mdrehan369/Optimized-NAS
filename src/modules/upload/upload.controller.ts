@@ -4,10 +4,10 @@ import {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { UploadService } from "./upload.service";
-import { asyncHandler } from "@/utils/asyncHandler.utils";
-import { ApiError, ApiResponse } from "@/utils/apiResponse.utils";
-import { STATUS_CODE } from "@/constants/constants";
+import { UploadService } from "./upload.service.js";
+import { asyncHandler } from "@/utils/asyncHandler.utils.js";
+import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
+import { STATUS_CODE } from "@/constants/constants.js";
 
 export const uploadController: FastifyPluginCallback = (
   instance,

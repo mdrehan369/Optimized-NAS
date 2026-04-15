@@ -1,7 +1,7 @@
-import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants";
+import { DB_COLLECTIONS, DB_TABLES } from "@/constants/database.constants.js";
 import { Document, Model, model, Schema } from "mongoose";
-import { createHash } from "@/utils/methods.utils";
-import { signToken } from "@/utils/jwt.utils";
+import { createHash } from "@/utils/methods.utils.js";
+import { signToken } from "@/utils/jwt.utils.js";
 
 export interface IUser extends Document {
   name: string;
