@@ -144,4 +144,28 @@ export class DirectoryService {
       },
     };
   }
+
+  async getFileByIdService(fileId: Types.ObjectId) {
+    const file = await this.directoryRepo.getFileById(fileId);
+    if (!file)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "File not found",
+        data: null,
+      };
+
+    const user = await this.authRepo.getUserById(file.user);
+    if (!user)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "User not found!",
+        data: null,
+      };
+
+    return {
+      code: STATUS_CODE.SUCCESS,
+      error: null,
+      data: { file, user },
+    };
+  }
 }

@@ -48,4 +48,9 @@ export class DirectoryRepo {
 
     return files;
   }
+
+  async getFileById(fileId: Types.ObjectId) {
+    const file = await File.findById(fileId);
+    return file;
+  }
 }

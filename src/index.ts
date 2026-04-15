@@ -1,16 +1,22 @@
-import fastifyEnv from "@fastify/env";
 import Fastify from "fastify";
-import { envOptions, type EnvConfig } from "@/config/env.config.js";
+import dotenv from "dotenv";
+import path from "node:path";
+
+import fastifyEnv from "@fastify/env";
 import cookies from "@fastify/cookie";
+import fastifyMultipart from "@fastify/multipart";
+import fastifyStatic from "@fastify/static";
+
+import { envOptions, type EnvConfig } from "@/config/env.config.js";
 import logger from "@/config/logger.config.js";
-import { healthController } from "@/modules/health/health.controller.js";
 import databasePlugin from "@/plugins/database.plugin.js";
+import authPlugin from "./plugins/auth.plugin.js";
+
+import { healthController } from "@/modules/health/health.controller.js";
 import { authController } from "./modules/auth/auth.controller.js";
 import { directoryController } from "./modules/directory/directory.controller.js";
-import dotenv from "dotenv";
-import authPlugin from "./plugins/auth.plugin.js";
-import fastifyMultipart from "@fastify/multipart";
 import { uploadController } from "./modules/upload/upload.controller.js";
+
 dotenv.config();
 
 const fastify = Fastify({
@@ -26,6 +32,10 @@ await fastify.register(fastifyEnv, envOptions);
 await fastify.register(cookies, {
   secret: fastify.getEnvs<EnvConfig>().COOKIE,
 });
+await fastify.register(fastifyStatic, {
+  root: path.join(process.cwd(), "storage"),
+});
+
 await fastify.register(databasePlugin);
 await fastify.register(authPlugin);
 

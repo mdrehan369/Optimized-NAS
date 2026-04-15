@@ -8,11 +8,13 @@ import { DirectoryService } from "./directory.service.js";
 import {
   CreateDirectoryPayloadSchema,
   GetDirectoryContentSchema,
+  GetFileSchema,
 } from "@/schemas/directory.schemas.js";
 import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { CreateDirectoryPayloadType } from "@/types/directory.types.js";
+import path from "node:path";
 
 export const directoryController: FastifyPluginCallback = (
   instance,
@@ -61,8 +63,23 @@ export const directoryController: FastifyPluginCallback = (
 
       if (error) throw new ApiError(code, error).send(reply);
 
-      return new ApiResponse(code, { data }, "Fetched!");
+      return new ApiResponse(code, { data }, "Fetched!").send(reply);
     }),
+  );
+
+  fastify.get(
+    "/file/:fileId",
+    { schema: GetFileSchema },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const fileId = (req.params as any).fileId;
+
+      const { code, error, data } =
+        await fastify.directoryService.getFileByIdService(fileId);
+
+      if (error) throw new ApiError(code, error).send(reply);
+      const filePath = path.join("/", data!.user.username, data!.file.path);
+      return reply.download(filePath);
+    },
   );
 
   fastify.get(

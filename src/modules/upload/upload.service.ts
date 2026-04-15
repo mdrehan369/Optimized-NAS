@@ -1,12 +1,13 @@
 import { Types } from "mongoose";
 import { UploadRepo } from "./upload.repo.js";
-import { MultipartFile } from "@fastify/multipart";
 import { FsManager } from "@/utils/fsManager.js";
 import { DirectoryRepo } from "../directory/directory.repo.js";
 import { AuthRepo } from "../auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { pipeline } from "stream/promises";
-import { createWriteStream } from "fs";
+import { createReadStream, createWriteStream } from "fs";
+import { FastifyRequest } from "fastify";
+import path from "path";
 
 export class UploadService {
   private uploadRepo = new UploadRepo();
@@ -14,12 +15,7 @@ export class UploadService {
   private fsManager = new FsManager();
   private authRepo = new AuthRepo();
 
-  async createFile(
-    userId: Types.ObjectId,
-    file: MultipartFile,
-    directoryId?: Types.ObjectId,
-  ) {
-    const { filename } = file;
+  async createFile(userId: Types.ObjectId, req: FastifyRequest) {
     const user = await this.authRepo.getUserById(userId);
     if (!user)
       return {
@@ -28,7 +24,36 @@ export class UploadService {
         data: null,
       };
 
+    let file = null;
+    let directoryId = "" as any;
     let directory = "";
+
+    for await (const part of req.parts()) {
+      if (part.type === "file") {
+        file = part;
+        await pipeline(
+          file.file,
+          createWriteStream(
+            path.join(
+              process.cwd(),
+              "tmp",
+              `${user.username}-${file.filename}`,
+            ),
+          ),
+        );
+      } else if (part.fieldname === "directoryId" && part.type === "field")
+        directoryId = part.value as any;
+    }
+
+    if (!file)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "File not found!",
+        data: null,
+      };
+
+    const { filename } = file;
+
     if (directoryId) {
       const directoryObject =
         await this.directoryRepo.getDirectoryById(directoryId);
@@ -41,8 +66,13 @@ export class UploadService {
         data: null,
       };
 
-    const path = this.fsManager.getPath(directory, filename, user.username);
-    await pipeline(file.file, createWriteStream(path));
+    const filePath = this.fsManager.getPath(directory, filename, user.username);
+    await pipeline(
+      createReadStream(
+        path.join(process.cwd(), "tmp", `${user.username}-${file.filename}`),
+      ),
+      createWriteStream(filePath),
+    );
 
     const createdFile = await this.uploadRepo.createFile({
       user: userId,

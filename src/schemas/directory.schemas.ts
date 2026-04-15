@@ -21,3 +21,13 @@ export const GetDirectoryContentSchema: FastifySchema = {
     },
   },
 } as const;
+
+export const GetFileSchema: FastifySchema = {
+  params: {
+    type: "object",
+    required: ["fileId"],
+    properties: {
+      fileId: { type: "string" },
+    },
+  },
+} as const;
