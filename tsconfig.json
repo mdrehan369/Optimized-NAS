@@ -15,7 +15,7 @@
     // See also https://aka.ms/tsconfig/module
     "module": "ESNext",
     "target": "esnext",
-    "types": [],
+    "types": ["jest"],
     "moduleResolution": "bundler",
     // For nodejs:
     // "lib": ["esnext"],
