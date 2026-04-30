@@ -1,7 +1,7 @@
 import { CreateDirectoryPayloadType } from "@/types/directory.types.js";
-import { DirectoryRepo } from "./directory.repo.js";
+import { DirectoryRepo } from "@/modules/directory/directory.repo.js";
 import { Types } from "mongoose";
-import { AuthRepo } from "../auth/auth.repo.js";
+import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { normalizeStr } from "@/utils/methods.utils.js";
 import { FsManager } from "@/utils/fsManager.js";

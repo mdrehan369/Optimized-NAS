@@ -1,8 +1,8 @@
 import { Types } from "mongoose";
-import { UploadRepo } from "./upload.repo.js";
+import { UploadRepo } from "@/modules/upload/upload.repo.js";
 import { FsManager } from "@/utils/fsManager.js";
-import { DirectoryRepo } from "../directory/directory.repo.js";
-import { AuthRepo } from "../auth/auth.repo.js";
+import { DirectoryRepo } from "@/modules/directory/directory.repo.js";
+import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { pipeline } from "stream/promises";
 import { createReadStream, createWriteStream } from "fs";

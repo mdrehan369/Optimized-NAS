@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest, RouteHandlerMethod } from "fastify";
-import { ApiError } from "./apiResponse.utils.js";
+import { ApiError } from "@/utils/apiResponse.utils.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 
 const asyncHandler = <T extends RouteHandlerMethod>(fn: T): T => {

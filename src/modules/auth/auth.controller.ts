@@ -14,7 +14,7 @@ import {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { AuthService } from "./auth.service.js";
+import { AuthService } from "@/modules/auth/auth.service.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 
 export const authController: FastifyPluginCallback = (instance, opts, done) => {

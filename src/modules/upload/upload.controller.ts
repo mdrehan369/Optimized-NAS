@@ -4,7 +4,7 @@ import {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { UploadService } from "./upload.service.js";
+import { UploadService } from "@/modules/upload/upload.service.js";
 import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
 import { STATUS_CODE } from "@/constants/constants.js";

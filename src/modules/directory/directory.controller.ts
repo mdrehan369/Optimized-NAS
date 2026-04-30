@@ -4,7 +4,7 @@ import {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { DirectoryService } from "./directory.service.js";
+import { DirectoryService } from "@/modules/directory/directory.service.js";
 import {
   CreateDirectoryPayloadSchema,
   GetDirectoryContentSchema,

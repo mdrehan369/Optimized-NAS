@@ -2,7 +2,7 @@ import {
   CreateUserPayloadType,
   LoginUserPayloadType,
 } from "@/types/auth.types.js";
-import { AuthRepo } from "./auth.repo.js";
+import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { Types } from "mongoose";
 import { verifyHash } from "@/utils/methods.utils.js";
