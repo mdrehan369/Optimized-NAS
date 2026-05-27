@@ -20,4 +20,8 @@ export class FsManager {
   getPath(dir: string, fileName: string, username: string) {
     return path.join(this.rootStoragePath, username, dir, fileName);
   }
+
+  deleteFile(path: string) {
+    return fs.unlinkSync(path);
+  }
 }

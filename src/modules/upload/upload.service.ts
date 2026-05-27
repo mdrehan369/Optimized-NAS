@@ -74,6 +74,10 @@ export class UploadService {
       createWriteStream(filePath),
     );
 
+    this.fsManager.deleteFile(
+      path.join(process.cwd(), "tmp", `${user.username}-${file.filename}`),
+    );
+
     const createdFile = await this.uploadRepo.createFile({
       user: userId,
       path: directory + "/" + file.filename,
