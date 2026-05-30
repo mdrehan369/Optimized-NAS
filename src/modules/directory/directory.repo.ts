@@ -53,4 +53,13 @@ export class DirectoryRepo {
     const file = await File.findById(fileId);
     return file;
   }
+
+  async getAllSubDirectoriesAtRoot(user: Types.ObjectId) {
+    const subDirectories = await Directory.find({
+      parent_directory: null,
+      user,
+    });
+
+    return subDirectories;
+  }
 }

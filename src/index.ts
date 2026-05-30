@@ -13,10 +13,10 @@ const fastify = Fastify({
 const start = async () => {
   try {
     await buildApp(fastify);
-    await fastify.listen({ port: 5000 });
     const PORT = fastify.getEnvs<EnvConfig>().PORT;
     const HOST = fastify.getEnvs<EnvConfig>().HOST;
-    fastify.log.info(`Server started at ${HOST}:${PORT}`);
+    await fastify.listen({ port: PORT, host: HOST });
+    fastify.log.info(`The Server started at ${HOST}:${PORT}`);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

@@ -73,5 +73,15 @@ export const authController: FastifyPluginCallback = (instance, opts, done) => {
     }),
   );
 
+  fastify.get(
+    "/logout",
+    {},
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      return new ApiResponse(STATUS_CODE.SUCCESS, {}, "Logged out!").send(
+        reply,
+      );
+    }),
+  );
+
   done();
 };

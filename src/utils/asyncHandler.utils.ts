@@ -11,16 +11,28 @@ const asyncHandler = <T extends RouteHandlerMethod>(fn: T): T => {
     try {
       return await fn.call(this, request, reply);
     } catch (error: unknown) {
-      const errToLog =
-        error instanceof Error ? error : new Error(String(error));
+      if (reply.sent) {
+        request.log.warn(
+          { err: error },
+          `Error occurred after response was already sent for ${request.method} ${request.url}`,
+        );
+        return;
+      }
+
       request.log.error(
-        { err: errToLog },
+        { err: error },
         `Error in handler for ${request.method} ${request.url}`,
       );
 
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      const errToLog =
+        error instanceof Error ? error : new Error(String(error));
+
       throw new ApiError(
         STATUS_CODE.INTERNAL_SERVER_ERROR,
-        "Some error occured",
+        errToLog.message || "Some error occurred",
         [errToLog],
       );
     }

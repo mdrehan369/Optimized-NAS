@@ -32,7 +32,7 @@ export const buildApp = async (fastify: FastifyInstance) => {
   await fastify.register(databasePlugin);
   await fastify.register(authPlugin);
 
-  await fastify.register(healthController, { prefix: "/health" });
+  await fastify.register(healthController, { prefix: "/api/health" });
   await fastify.register(authController, { prefix: "/api/v1/auth" });
   await fastify.register(directoryController, { prefix: "/api/v1/directory" });
   await fastify.register(uploadController, { prefix: "/api/v1/upload" });

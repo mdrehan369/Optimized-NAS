@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      # Use the MongoDB service name "database" as the hostname
+      - MONGO_DB_URI=mongodb://database:27017/
+      - JWT_SECRET=your_jwt_secret_key
+    depends_on:
+      - database
+
+  # Your MongoDB instance
+  database:
+    image: mongo:latest
+    ports:
+      - "27017:27017" # Keeps it accessible to Compass/Robot3T on your computer
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data: # Ensures your database data isn't deleted when the container stops

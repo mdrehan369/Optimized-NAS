@@ -84,6 +84,12 @@ MONGO_DB_URI="mongodb://localhost:27017/optimized_nas"
 
 ## Running the Project
 
+### Using Docker
+
+```bash
+docker compose up
+```
+
 ### Development
 
 First setup the mongodb server using docker

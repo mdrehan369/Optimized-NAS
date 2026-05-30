@@ -10,17 +10,22 @@ export default fp(async (fastify, _opts) => {
   fastify.addHook(
     "onRequest",
     async (req: FastifyRequest, _reply: FastifyReply) => {
-      const token = req.headers.authorization?.slice(7);
-      if (token) {
-        const decodedToken = jwt.verify(
-          token,
-          fastify.getEnvs<EnvConfig>().JWT_SECRET,
-        ) as IJwtPayload;
-        if (decodedToken) {
-          const user = await User.findById(decodedToken._id);
-          fastify.user = user;
-          console.log(`Authenticated user ${decodedToken.username}`);
-        }
+      try {
+        const token = req.headers.authorization?.slice(7);
+        if (token) {
+          const decodedToken = jwt.verify(
+            token,
+            fastify.getEnvs<EnvConfig>().JWT_SECRET,
+          ) as IJwtPayload;
+          if (decodedToken) {
+            const user = await User.findById(decodedToken._id);
+            fastify.user = user;
+            console.log(`Authenticated user ${decodedToken.username}`);
+          }
+        } else fastify.user = null;
+      } catch (error) {
+        console.error("Error verifying JWT:", error);
+        fastify.user = null;
       }
     },
   );

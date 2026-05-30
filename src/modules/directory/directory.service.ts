@@ -49,6 +49,19 @@ export class DirectoryService {
           error: "Directory with same name already exists in this directory",
           data: null,
         };
+    } else {
+      const subDirectories =
+        await this.directoryRepo.getAllSubDirectoriesAtRoot(userId);
+      const directoryWithSameNameExists = subDirectories.find(
+        (dir) => dir.name == normalized_name,
+      );
+
+      if (directoryWithSameNameExists)
+        return {
+          code: STATUS_CODE.BAD_REQUEST,
+          error: "Directory with same name already exists in this directory",
+          data: null,
+        };
     }
 
     const parentPath = parent_directory_exists?.path || "";

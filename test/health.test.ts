@@ -18,6 +18,6 @@ describe("Testing Health APIs", () => {
   });
 
   test("GET /ready api", async () => {
-    await supertest(app.server).get("/health/ready").expect(200);
+    await supertest(app.server).get("/api/health/ready").expect(200);
   });
 });
