@@ -8,6 +8,9 @@ import { UploadService } from "@/modules/upload/upload.service.js";
 import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
 import { STATUS_CODE } from "@/constants/constants.js";
+import { GetFileId } from "@/schemas/upload.schemas";
+import { isValidObjectId } from "mongoose";
+import { checkMongooseObjectTypeHook } from "@/hooks/pre.hooks";
 
 export const uploadController: FastifyPluginCallback = (
   instance,
@@ -36,5 +39,27 @@ export const uploadController: FastifyPluginCallback = (
     }),
   );
 
+  fastify.delete(
+    "/:fileId",
+    {
+      schema: GetFileId,
+      preValidation: checkMongooseObjectTypeHook("fileId"),
+    },
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      const user = fastify.user;
+      if (!user)
+        throw new ApiError(STATUS_CODE.UNAUTHORIZED, "User not logged in!");
+
+      const fileId = (req.params as any).fileId;
+      const { code, error, data } = await fastify.uploadService.deleteFile(
+        user._id,
+        fileId,
+      );
+
+      if (error) throw new ApiError(code, error).send(reply);
+
+      return new ApiResponse(code, {}, "Deleted!").send(reply);
+    }),
+  );
   done();
 };

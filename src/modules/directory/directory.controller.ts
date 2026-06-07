@@ -8,6 +8,8 @@ import { DirectoryService } from "@/modules/directory/directory.service.js";
 import {
   CreateDirectoryPayloadSchema,
   GetDirectoryContentSchema,
+  GetDirectoryIdSchema,
+  GetFileIdSchema,
   GetFileSchema,
 } from "@/schemas/directory.schemas.js";
 import { asyncHandler } from "@/utils/asyncHandler.utils.js";
@@ -82,6 +84,27 @@ export const directoryController: FastifyPluginCallback = (
     },
   );
 
+  fastify.delete(
+    "/file/:fileId",
+    { schema: GetFileIdSchema },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const fileId = (req.params as any).fileId;
+
+      const user = fastify.user;
+      if (!user)
+        throw new ApiError(
+          STATUS_CODE.UNAUTHORIZED,
+          "User not logged in!",
+        ).send(reply);
+
+      const { code, error, data } =
+        await fastify.directoryService.deleteFileByIdService(fileId, user._id);
+
+      if (error) throw new ApiError(code, error).send(reply);
+      return new ApiResponse(code, {}, "Deleted!").send(reply);
+    },
+  );
+
   fastify.get(
     "/:directoryId",
     { schema: GetDirectoryContentSchema },
@@ -104,6 +127,31 @@ export const directoryController: FastifyPluginCallback = (
       if (error) throw new ApiError(code, error).send(reply);
 
       return new ApiResponse(code, { data }, "Fetched!");
+    }),
+  );
+
+  fastify.delete(
+    "/:directoryId",
+    { schema: GetDirectoryIdSchema },
+    asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
+      const user = fastify.user;
+      if (!user)
+        throw new ApiError(
+          STATUS_CODE.UNAUTHORIZED,
+          "User not logged in!",
+        ).send(reply);
+
+      const directoryId = (req.params as any).directoryId;
+
+      const { code, error, data } =
+        await fastify.directoryService.deleteDirectoryByIdService(
+          directoryId,
+          user._id,
+        );
+
+      if (error) throw new ApiError(code, error).send(reply);
+
+      return new ApiResponse(code, {}, "Fetched!");
     }),
   );
 

@@ -31,3 +31,6 @@ export const GetFileSchema: FastifySchema = {
     },
   },
 } as const;
+
+export const GetFileIdSchema = GetFileSchema;
+export const GetDirectoryIdSchema = GetDirectoryContentSchema;

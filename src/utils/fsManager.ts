@@ -24,4 +24,19 @@ export class FsManager {
   deleteFile(path: string) {
     return fs.unlinkSync(path);
   }
+
+  deleteFileInStorage(filePath: string, username: string) {
+    return fs.unlinkSync(path.join(this.rootStoragePath, username, filePath));
+  }
+
+  deleteDirectory(dirPath: string, username: string) {
+    return fs.rmSync(path.join(this.rootStoragePath, username, dirPath), {
+      force: true,
+      recursive: true,
+    });
+  }
+
+  deleteRootDirectory(username: string) {
+    return fs.rmdirSync(path.join(this.rootStoragePath, username));
+  }
 }

@@ -1,5 +1,7 @@
+import { getAllSubDirectoriesTreeAggregation } from "@/aggregations/directories.aggregation";
 import { Directory, IDirectory } from "@/models/directory.model.js";
 import { File } from "@/models/file.model.js";
+import { GetAllSubdirectoriesAggregationType } from "@/types/directory.types";
 import { ClientSession, Types } from "mongoose";
 
 export class DirectoryRepo {
@@ -61,5 +63,81 @@ export class DirectoryRepo {
     });
 
     return subDirectories;
+  }
+
+  async deleteFile(fileId: Types.ObjectId, session?: ClientSession) {
+    const deletedFile = await File.findByIdAndDelete(fileId, {
+      session: session ?? null,
+    });
+    return deletedFile;
+  }
+
+  async deleteDirectory(directoryId: Types.ObjectId, session?: ClientSession) {
+    const deletedDirectory = await Directory.findByIdAndDelete(directoryId, {
+      session: session ?? null,
+    });
+    return deletedDirectory;
+  }
+
+  async deleteAllFilesAndDirectoriesByUser(
+    userId: Types.ObjectId,
+    session?: ClientSession,
+  ) {
+    const deletedDirectories = await Directory.deleteMany(
+      {
+        user: userId,
+      },
+      { session: session || undefined },
+    );
+    const deletedFiles = await File.deleteMany(
+      {
+        user: userId,
+      },
+      { session: session || undefined },
+    );
+
+    return {
+      deletedFiles,
+      deletedDirectories,
+    };
+  }
+
+  async deleteAllFilesUnderDirectories(
+    directoryIds: Types.ObjectId[],
+    session?: ClientSession,
+  ) {
+    const deletedFiles = await File.deleteMany(
+      {
+        directory: {
+          $in: directoryIds,
+        },
+      },
+      { session: session ?? undefined },
+    );
+
+    return deletedFiles;
+  }
+
+  async deleteMultipleDirectories(
+    directoryIds: Types.ObjectId[],
+    session?: ClientSession,
+  ) {
+    const deletedDirectories = await Directory.deleteMany(
+      {
+        _id: {
+          $in: directoryIds,
+        },
+      },
+      { session: session ?? undefined },
+    );
+
+    return deletedDirectories;
+  }
+
+  async getAllSubdirectoriesTree(directoryId: Types.ObjectId) {
+    const pipeline = getAllSubDirectoriesTreeAggregation(directoryId);
+    const data =
+      await Directory.aggregate<GetAllSubdirectoriesAggregationType>(pipeline);
+    return data;
   }
 }

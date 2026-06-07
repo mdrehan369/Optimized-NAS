@@ -6,12 +6,20 @@ import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { Types } from "mongoose";
 import { verifyHash } from "@/utils/methods.utils.js";
+import mTxHandler from "@/utils/sessionHandler";
+import { DirectoryRepo } from "../directory/directory.repo";
+import { FsManager } from "@/utils/fsManager";
+import path from "node:path";
 
 export class AuthService {
   private authRepo: AuthRepo;
+  private directoryRepo: DirectoryRepo;
+  private fsManager: FsManager;
 
   constructor() {
     this.authRepo = new AuthRepo();
+    this.directoryRepo = new DirectoryRepo();
+    this.fsManager = new FsManager();
   }
 
   async createUser(payload: CreateUserPayloadType) {
@@ -51,27 +59,34 @@ export class AuthService {
   }
 
   async deleteUser(userId: Types.ObjectId) {
-    const user = await this.authRepo.getUserById(userId);
-    if (!user)
-      return {
-        code: STATUS_CODE.NOT_FOUND,
-        data: null,
-        error: "User not found",
-      };
+    return mTxHandler(async (session) => {
+      const user = await this.authRepo.getUserById(userId);
+      if (!user)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          data: null,
+          error: "User not found",
+        };
 
-    const deletedUser = await this.authRepo.deleteUser(userId);
-    if (!deletedUser)
+      await this.directoryRepo.deleteAllFilesAndDirectoriesByUser(
+        userId,
+        session,
+      );
+      this.fsManager.deleteRootDirectory(user.username);
+      const deletedUser = await this.authRepo.deleteUser(userId, session);
+      if (!deletedUser)
+        return {
+          code: STATUS_CODE.INTERNAL_SERVER_ERROR,
+          error: "Some error occured while deleting user",
+          data: null,
+        };
+
       return {
-        code: STATUS_CODE.INTERNAL_SERVER_ERROR,
-        error: "Some error occured while deleting user",
+        code: STATUS_CODE.NO_CONTENT,
+        error: null,
         data: null,
       };
-
-    return {
-      code: STATUS_CODE.NO_CONTENT,
-      error: null,
-      data: null,
-    };
+    });
   }
 
   async loginUser(payload: LoginUserPayloadType) {

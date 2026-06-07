@@ -9,3 +9,13 @@ export const CreateFilePayloadSchema: FastifySchema = {
     },
   },
 } as const;
+
+export const GetFileId: FastifySchema = {
+  params: {
+    type: "object",
+    required: ["fileId"],
+    properties: {
+      fileId: { type: "string" },
+    },
+  },
+} as const;

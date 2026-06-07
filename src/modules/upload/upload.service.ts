@@ -8,6 +8,7 @@ import { pipeline } from "stream/promises";
 import { createReadStream, createWriteStream } from "fs";
 import { FastifyRequest } from "fastify";
 import path from "path";
+import mTxHandler from "@/utils/sessionHandler";
 
 export class UploadService {
   private uploadRepo = new UploadRepo();
@@ -92,5 +93,41 @@ export class UploadService {
       error: null,
       data: createdFile,
     };
+  }
+
+  async deleteFile(userId: Types.ObjectId, fileId: Types.ObjectId) {
+    return mTxHandler(async (session) => {
+      const user = await this.authRepo.getUserById(userId);
+      if (!user)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          error: "User not found!",
+          data: null,
+        };
+
+      const file = await this.directoryRepo.getFileById(fileId);
+      if (!file)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          error: "File not found!",
+          data: null,
+        };
+
+      if (file.user.toString() != userId.toString())
+        return {
+          code: STATUS_CODE.UNAUTHORIZED,
+          error: "This file does not belong to this user!",
+          data: null,
+        };
+
+      await this.directoryRepo.deleteFile(fileId, session);
+      this.fsManager.deleteFileInStorage(file.path.toString(), user.username);
+
+      return {
+        code: STATUS_CODE.NO_CONTENT,
+        error: null,
+        data: null,
+      };
+    });
   }
 }

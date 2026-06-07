@@ -5,6 +5,7 @@ import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { normalizeStr } from "@/utils/methods.utils.js";
 import { FsManager } from "@/utils/fsManager.js";
+import mTxHandler from "@/utils/sessionHandler";
 
 export class DirectoryService {
   private directoryRepo = new DirectoryRepo();
@@ -180,5 +181,87 @@ export class DirectoryService {
       error: null,
       data: { file, user },
     };
+  }
+
+  async deleteFileByIdService(fileId: Types.ObjectId, userId: Types.ObjectId) {
+    return mTxHandler(async (session) => {
+      const file = await this.directoryRepo.getFileById(fileId);
+      if (!file)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          error: "File not found!",
+          data: null,
+        };
+
+      if (file.user.toString() != userId.toString())
+        return {
+          code: STATUS_CODE.UNAUTHORIZED,
+          error: "This file does not belongs to this user",
+          data: null,
+        };
+
+      await this.directoryRepo.deleteFile(fileId, session);
+
+      this.fsManager.deleteFile(file.path);
+
+      return {
+        code: STATUS_CODE.NO_CONTENT,
+        error: null,
+        data: "File deleted successfully!",
+      };
+    });
+  }
+
+  async deleteDirectoryByIdService(
+    directoryId: Types.ObjectId,
+    userId: Types.ObjectId,
+  ) {
+    return mTxHandler(async (session) => {
+      const directory = await this.directoryRepo.getDirectoryById(directoryId);
+      if (!directory)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          error: "Directory not found!",
+          data: null,
+        };
+
+      if (directory.user.toString() != userId.toString())
+        return {
+          code: STATUS_CODE.UNAUTHORIZED,
+          error: "This file does not belongs to this user",
+          data: null,
+        };
+
+      const user = await this.authRepo.getUserById(userId);
+      if (!user)
+        return {
+          code: STATUS_CODE.NOT_FOUND,
+          error: "User not found!",
+          data: null,
+        };
+
+      const subdirectoriesData =
+        await this.directoryRepo.getAllSubdirectoriesTree(directoryId);
+      const subdirectories =
+        subdirectoriesData[0]?.subdirectories.map((dt) => dt._id) || [];
+
+      await this.directoryRepo.deleteAllFilesUnderDirectories(
+        [...subdirectories, directoryId],
+        session,
+      );
+      await this.directoryRepo.deleteMultipleDirectories(
+        subdirectories,
+        session,
+      );
+      await this.directoryRepo.deleteDirectory(directoryId, session);
+
+      this.fsManager.deleteDirectory(directory.path, user.username);
+
+      return {
+        code: STATUS_CODE.NO_CONTENT,
+        error: null,
+        data: "Directory deleted successfully!",
+      };
+    });
   }
 }
