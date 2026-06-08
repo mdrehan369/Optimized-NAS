@@ -8,9 +8,9 @@ import { UploadService } from "@/modules/upload/upload.service.js";
 import { asyncHandler } from "@/utils/asyncHandler.utils.js";
 import { ApiError, ApiResponse } from "@/utils/apiResponse.utils.js";
 import { STATUS_CODE } from "@/constants/constants.js";
-import { GetFileId } from "@/schemas/upload.schemas";
-import { isValidObjectId } from "mongoose";
-import { checkMongooseObjectTypeHook } from "@/hooks/pre.hooks";
+import { GetFileId } from "@/schemas/upload.schemas.js";
+import { checkMongooseObjectTypeHook } from "@/hooks/pre.hooks.js";
+import path from "node:path";
 
 export const uploadController: FastifyPluginCallback = (
   instance,
@@ -37,6 +37,21 @@ export const uploadController: FastifyPluginCallback = (
 
       return new ApiResponse(code, { data }, "Created!").send(reply);
     }),
+  );
+
+  fastify.get(
+    "/:fileId",
+    { schema: GetFileId },
+    async (req: FastifyRequest, reply: FastifyReply) => {
+      const fileId = (req.params as any).fileId;
+
+      const { code, error, data } =
+        await fastify.uploadService.getFileById(fileId);
+
+      if (error) throw new ApiError(code, error).send(reply);
+      const filePath = path.join("/", data!.user.username, data!.file.path);
+      return reply.download(filePath);
+    },
   );
 
   fastify.delete(

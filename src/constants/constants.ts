@@ -7,4 +7,5 @@ export const STATUS_CODE = {
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NO_CONTENT: 203,
+  CONFLICT: 409,
 };

@@ -1,7 +1,7 @@
-import { getAllSubDirectoriesTreeAggregation } from "@/aggregations/directories.aggregation";
+import { getAllSubDirectoriesTreeAggregation } from "@/aggregations/directories.aggregation.js";
 import { Directory, IDirectory } from "@/models/directory.model.js";
 import { File } from "@/models/file.model.js";
-import { GetAllSubdirectoriesAggregationType } from "@/types/directory.types";
+import { GetAllSubdirectoriesAggregationType } from "@/types/directory.types.js";
 import { ClientSession, Types } from "mongoose";
 
 export class DirectoryRepo {
@@ -49,11 +49,6 @@ export class DirectoryRepo {
     });
 
     return files;
-  }
-
-  async getFileById(fileId: Types.ObjectId) {
-    const file = await File.findById(fileId);
-    return file;
   }
 
   async getAllSubDirectoriesAtRoot(user: Types.ObjectId) {

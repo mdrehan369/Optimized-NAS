@@ -46,7 +46,7 @@ export const directoryController: FastifyPluginCallback = (
 
       if (error) throw new ApiError(code, error).send(reply);
 
-      return new ApiResponse(code, { data }, "Created!");
+      return new ApiResponse(code, { data }, "Created!").send(reply);
     }),
   );
 
@@ -67,42 +67,6 @@ export const directoryController: FastifyPluginCallback = (
 
       return new ApiResponse(code, { data }, "Fetched!").send(reply);
     }),
-  );
-
-  fastify.get(
-    "/file/:fileId",
-    { schema: GetFileSchema },
-    async (req: FastifyRequest, reply: FastifyReply) => {
-      const fileId = (req.params as any).fileId;
-
-      const { code, error, data } =
-        await fastify.directoryService.getFileByIdService(fileId);
-
-      if (error) throw new ApiError(code, error).send(reply);
-      const filePath = path.join("/", data!.user.username, data!.file.path);
-      return reply.download(filePath);
-    },
-  );
-
-  fastify.delete(
-    "/file/:fileId",
-    { schema: GetFileIdSchema },
-    async (req: FastifyRequest, reply: FastifyReply) => {
-      const fileId = (req.params as any).fileId;
-
-      const user = fastify.user;
-      if (!user)
-        throw new ApiError(
-          STATUS_CODE.UNAUTHORIZED,
-          "User not logged in!",
-        ).send(reply);
-
-      const { code, error, data } =
-        await fastify.directoryService.deleteFileByIdService(fileId, user._id);
-
-      if (error) throw new ApiError(code, error).send(reply);
-      return new ApiResponse(code, {}, "Deleted!").send(reply);
-    },
   );
 
   fastify.get(
@@ -151,7 +115,7 @@ export const directoryController: FastifyPluginCallback = (
 
       if (error) throw new ApiError(code, error).send(reply);
 
-      return new ApiResponse(code, {}, "Fetched!");
+      return new ApiResponse(code, {}, "Fetched!").send(reply);
     }),
   );
 

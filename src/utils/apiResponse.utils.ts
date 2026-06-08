@@ -65,7 +65,7 @@ class ApiError extends Error {
   }
 
   public send(res: FastifyReply): void {
-    console.log(this.stack, this.errors);
+    if (process.env.NODE_ENV != "test") console.log(this.stack, this.errors);
     res.status(this.statusCode).send({
       success: this.success,
       message: this.message,

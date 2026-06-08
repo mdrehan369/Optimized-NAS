@@ -1,4 +1,4 @@
-import { DB_COLLECTIONS } from "@/constants/database.constants";
+import { DB_COLLECTIONS } from "@/constants/database.constants.js";
 import { PipelineStage, Types } from "mongoose";
 
 export const getAllSubDirectoriesTreeAggregation = (

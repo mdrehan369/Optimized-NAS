@@ -2,7 +2,11 @@ import fs from "fs";
 import path from "path";
 
 export class FsManager {
-  private rootStoragePath = path.join(process.cwd(), "storage");
+  env = process.env.NODE_ENV || "development";
+  private rootStoragePath = path.join(
+    process.cwd(),
+    this.env == "test" ? "tmp/storage" : "storage",
+  );
   createDir(dirPath: string, username: string) {
     if (!fs.existsSync(dirPath)) {
       fs.mkdirSync(path.join(this.rootStoragePath, username, dirPath), {
@@ -38,5 +42,23 @@ export class FsManager {
 
   deleteRootDirectory(username: string) {
     return fs.rmdirSync(path.join(this.rootStoragePath, username));
+  }
+
+  deleteWholeFileSystem() {
+    return this.emptyDirectory(this.rootStoragePath);
+  }
+
+  emptyDirectory(dirPath: string) {
+    try {
+      const entries = fs.readdirSync(dirPath);
+      entries.map((entry) => {
+        const fullPath = path.join(dirPath, entry);
+        fs.rmSync(fullPath, { recursive: true, force: true });
+      });
+
+      console.log(`Successfully emptied: ${dirPath}`);
+    } catch (error: any) {
+      console.error(`Error emptying directory: ${error.message}`);
+    }
   }
 }

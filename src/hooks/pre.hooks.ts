@@ -1,5 +1,5 @@
-import { STATUS_CODE } from "@/constants/constants";
-import { ApiError } from "@/utils/apiResponse.utils";
+import { STATUS_CODE } from "@/constants/constants.js";
+import { ApiError } from "@/utils/apiResponse.utils.js";
 import { FastifyReply, FastifyRequest } from "fastify";
 import { isValidObjectId } from "mongoose";
 

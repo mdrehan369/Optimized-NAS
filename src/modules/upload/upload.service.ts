@@ -8,7 +8,7 @@ import { pipeline } from "stream/promises";
 import { createReadStream, createWriteStream } from "fs";
 import { FastifyRequest } from "fastify";
 import path from "path";
-import mTxHandler from "@/utils/sessionHandler";
+import mTxHandler from "@/utils/sessionHandler.js";
 
 export class UploadService {
   private uploadRepo = new UploadRepo();
@@ -62,7 +62,7 @@ export class UploadService {
     }
     if (this.fsManager.checkFileExist(directory, filename, user.username))
       return {
-        code: STATUS_CODE.BAD_REQUEST,
+        code: STATUS_CODE.CONFLICT,
         error: "File already exists",
         data: null,
       };
@@ -95,6 +95,29 @@ export class UploadService {
     };
   }
 
+  async getFileById(fileId: Types.ObjectId) {
+    const file = await this.uploadRepo.getFileById(fileId);
+    if (!file)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "File not found",
+        data: null,
+      };
+
+    const user = await this.authRepo.getUserById(file.user);
+    if (!user)
+      return {
+        code: STATUS_CODE.NOT_FOUND,
+        error: "User not found!",
+        data: null,
+      };
+
+    return {
+      code: STATUS_CODE.SUCCESS,
+      error: null,
+      data: { file, user },
+    };
+  }
   async deleteFile(userId: Types.ObjectId, fileId: Types.ObjectId) {
     return mTxHandler(async (session) => {
       const user = await this.authRepo.getUserById(userId);
@@ -105,7 +128,7 @@ export class UploadService {
           data: null,
         };
 
-      const file = await this.directoryRepo.getFileById(fileId);
+      const file = await this.uploadRepo.getFileById(fileId);
       if (!file)
         return {
           code: STATUS_CODE.NOT_FOUND,

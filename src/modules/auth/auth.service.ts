@@ -6,10 +6,9 @@ import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { Types } from "mongoose";
 import { verifyHash } from "@/utils/methods.utils.js";
-import mTxHandler from "@/utils/sessionHandler";
-import { DirectoryRepo } from "../directory/directory.repo";
-import { FsManager } from "@/utils/fsManager";
-import path from "node:path";
+import mTxHandler from "@/utils/sessionHandler.js";
+import { DirectoryRepo } from "@/modules/directory/directory.repo.js";
+import { FsManager } from "@/utils/fsManager.js";
 
 export class AuthService {
   private authRepo: AuthRepo;
@@ -28,7 +27,7 @@ export class AuthService {
     const doesUserExists = await this.authRepo.getUserByUsername(username);
     if (doesUserExists)
       return {
-        code: STATUS_CODE.BAD_REQUEST,
+        code: STATUS_CODE.CONFLICT,
         error: "User with this username already exists",
         data: null,
       };

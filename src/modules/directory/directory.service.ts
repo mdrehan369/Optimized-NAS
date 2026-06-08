@@ -5,12 +5,14 @@ import { AuthRepo } from "@/modules/auth/auth.repo.js";
 import { STATUS_CODE } from "@/constants/constants.js";
 import { normalizeStr } from "@/utils/methods.utils.js";
 import { FsManager } from "@/utils/fsManager.js";
-import mTxHandler from "@/utils/sessionHandler";
+import mTxHandler from "@/utils/sessionHandler.js";
+import { UploadRepo } from "@/modules/upload/upload.repo.js";
 
 export class DirectoryService {
   private directoryRepo = new DirectoryRepo();
   private fsManager = new FsManager();
   private authRepo = new AuthRepo();
+  private uploadRepo = new UploadRepo();
 
   async createDirectory(
     payload: CreateDirectoryPayloadType,
@@ -46,7 +48,7 @@ export class DirectoryService {
 
       if (directoryWithSameNameExists)
         return {
-          code: STATUS_CODE.BAD_REQUEST,
+          code: STATUS_CODE.CONFLICT,
           error: "Directory with same name already exists in this directory",
           data: null,
         };
@@ -159,33 +161,9 @@ export class DirectoryService {
     };
   }
 
-  async getFileByIdService(fileId: Types.ObjectId) {
-    const file = await this.directoryRepo.getFileById(fileId);
-    if (!file)
-      return {
-        code: STATUS_CODE.NOT_FOUND,
-        error: "File not found",
-        data: null,
-      };
-
-    const user = await this.authRepo.getUserById(file.user);
-    if (!user)
-      return {
-        code: STATUS_CODE.NOT_FOUND,
-        error: "User not found!",
-        data: null,
-      };
-
-    return {
-      code: STATUS_CODE.SUCCESS,
-      error: null,
-      data: { file, user },
-    };
-  }
-
   async deleteFileByIdService(fileId: Types.ObjectId, userId: Types.ObjectId) {
     return mTxHandler(async (session) => {
-      const file = await this.directoryRepo.getFileById(fileId);
+      const file = await this.uploadRepo.getFileById(fileId);
       if (!file)
         return {
           code: STATUS_CODE.NOT_FOUND,

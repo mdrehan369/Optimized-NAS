@@ -11,4 +11,6 @@ export default {
   transform: {
     "^.+\\.ts$": "ts-jest",
   },
+  setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
+  modulePathIgnorePatterns: ["<rootDir>/dist/"],
 };
