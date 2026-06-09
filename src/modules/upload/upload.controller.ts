@@ -23,14 +23,18 @@ export const uploadController: FastifyPluginCallback = (
   };
 
   fastify.post(
-    "/",
+    "/:directoryId",
     asyncHandler(async (req: FastifyRequest, reply: FastifyReply) => {
       const user = fastify.user;
+      const directoryId = (req.params as any).directoryId || null;
+      const file = await req.file();
+      if (!file) throw new ApiError(STATUS_CODE.NOT_FOUND, "File not found!");
       if (!user)
         throw new ApiError(STATUS_CODE.UNAUTHORIZED, "User not logged in!");
       const { code, error, data } = await fastify.uploadService.createFile(
         user._id,
-        req,
+        file,
+        directoryId,
       );
 
       if (error) throw new ApiError(code, error).send(reply);

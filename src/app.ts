@@ -14,11 +14,12 @@ import { authController } from "@/modules/auth/auth.controller.js";
 import { directoryController } from "@/modules/directory/directory.controller.js";
 import { uploadController } from "@/modules/upload/upload.controller.js";
 import { FastifyInstance } from "fastify";
+import prometheusPlugin from "./plugins/prometheus.plugin.js";
 
 export const buildApp = async (fastify: FastifyInstance) => {
   await fastify.register(fastifyMultipart, {
     limits: {
-      fileSize: 100 * 1024 * 1024, // 10MB
+      fileSize: 1024 * 1024 * 1024, // 1GB
     },
   });
   await fastify.register(fastifyEnv, envOptions);
@@ -31,6 +32,7 @@ export const buildApp = async (fastify: FastifyInstance) => {
 
   await fastify.register(databasePlugin);
   await fastify.register(authPlugin);
+  await fastify.register(prometheusPlugin);
 
   await fastify.register(healthController, { prefix: "/api/health" });
   await fastify.register(authController, { prefix: "/api/v1/auth" });

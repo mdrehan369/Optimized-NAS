@@ -10,7 +10,7 @@ RUN npm ci
 
 # Copy source code and config files
 COPY tsconfig.json ./
-COPY src/ ./src/
+COPY . .
 
 # Compile TypeScript to JavaScript (this also catches type errors during build)
 RUN npm run build
